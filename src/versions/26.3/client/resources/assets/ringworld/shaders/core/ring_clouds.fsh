@@ -66,5 +66,21 @@ void main() {
         float daylight = ring_orbital_daylight(TAU * intrinsicXZ.x / circumference, elevation);
         cloud = ring_orbital_light(daylight, elevation);
     }
-    fragColor = vec4(cloud * 0.82, alpha);
+    vec3 radiance = cloud * 0.82;
+    // Same daytime wash as the far terrain (ring_surface.fsh): seen from a sunlit atmosphere,
+    // a far cloud adds its own light to the sky and hides the sky only as much as it is lit,
+    // so clouds over the night side vanish with the ground under them. ColorModulator is the
+    // camera's own cloud colour: bright by day, dark at local night (no wash then).
+    if (TextureMat[2].y > 0.5 && RingWorldAtlasLight.w < 0.5) {
+        float radius = circumference / TAU;
+        float rise = radius * (1.0 - cos(min(distance / radius, 3.14159265)));
+        float cameraSky = max(ColorModulator.r, max(ColorModulator.g, ColorModulator.b));
+        float wash = smoothstep(96.0, 448.0, rise) * smoothstep(0.45, 0.85, cameraSky);
+        float lit = clamp(max(radiance.r, max(radiance.g, radiance.b)), 0.0, 1.0);
+        float washedAlpha = alpha * mix(1.0, lit, wash);
+        if (washedAlpha <= 0.004) discard;
+        radiance *= alpha / washedAlpha;
+        alpha = washedAlpha;
+    }
+    fragColor = vec4(radiance, alpha);
 }

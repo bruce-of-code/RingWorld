@@ -173,6 +173,8 @@ void main() {
     // the visual LOD without pretending that the static atlas contains lamps.
     const vec2 fullSkyNoBlockLight = vec2(0.5 / 16.0, 15.5 / 16.0);
     vec3 surfaceLight = texture(Sampler2, fullSkyNoBlockLight).rgb;
+    // The camera's own sky brightness (its local time), before the per-point orbital light.
+    float cameraSky = max(surfaceLight.r, max(surfaceLight.g, surfaceLight.b));
     // Orbital day: light each distant point by ITS local sun, not the camera's sky, so
     // the day half, the night half and the terminator show on the far ring.
     bool orbitalDay = TextureMat[2].y > 0.5;
@@ -216,5 +218,36 @@ void main() {
     if (orbitalDay) edgeColor *= mix(0.12, 1.0, orbitalDaylight);
     vec3 terrain = mix(edgeColor, litTerrain, reveal);
     float fog = ring_handoff_environment(handoffDistance, FogEnvironmentalStart, FogEnvironmentalEnd);
-    fragColor = vec4(mix(terrain, FogColor.rgb, fog * FogColor.a), coverageAlpha);
+    vec3 color = mix(terrain, FogColor.rgb, fog * FogColor.a);
+    float skyThrough = 1.0;
+    // Orbital day, Atmosphere backdrop: the far ring is seen from inside a sunlit atmosphere
+    // but stands outside it, like the Moon in a daytime sky. What reaches the eye is the sky's
+    // own glow plus the ring's light, so a dark stretch of ring is just sky (invisible) and a
+    // lit stretch is pale. Done with coverage: the ring's radiance is added and the sky already
+    // drawn behind shows through in proportion to how dark the ring is there. Fades in where
+    // the ring has risen out of the local air, and with the camera's own daylight, so at local
+    // night the ring is opaque again (and hides the stars behind it).
+    if (orbitalDay && RingWorldAtlasLight.w < 0.5) {
+        float radius = circumference / 6.28318530717958647692;
+        float rise = radius * (1.0 - cos(min(intrinsicDistance / radius, 3.14159265)));
+        float wash = smoothstep(96.0, 448.0, rise) * smoothstep(0.45, 0.85, cameraSky);
+        if (wash > 0.0) {
+            vec3 radiance = litTerrain * 0.85;
+            float opacity = clamp(max(radiance.r, max(radiance.g, radiance.b)), 0.0, 1.0);
+            // The rim wall is a pixel wide from across the ring and its faces overlap there.
+            // Added together they drew a white line along the lit edge, so the wall fades out
+            // with the wash instead.
+            if (rimBridge) {
+                radiance = vec3(0.0);
+                opacity = 0.0;
+            }
+            // Premultiplied blend between the opaque near look and the sky-washed far look.
+            vec4 washed = mix(vec4(color, 1.0), vec4(radiance, opacity), wash);
+            color = washed.rgb / max(washed.a, 0.0001);
+            skyThrough = washed.a;
+        }
+    }
+    // A washed-out wall fragment must not leave depth behind either.
+    if (rimBridge && skyThrough <= 0.004) discard;
+    fragColor = vec4(color, coverageAlpha * skyThrough);
 }
