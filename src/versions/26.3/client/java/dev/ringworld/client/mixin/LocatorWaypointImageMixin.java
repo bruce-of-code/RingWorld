@@ -8,12 +8,13 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 
 /**
  * Locator bar across the seam: block- and chunk-precision waypoints carry canonical X, so a
  * player a few blocks past the seam read as ~a whole circumference away and the dot pointed
  * the long way round (and the up/down arrow projected a point on the far side of the ring).
- * Use the waypoint image nearest the camera for both yaw and pitch.
+ * Use the waypoint image nearest the camera for yaw, pitch and dot size.
  */
 @Mixin(targets = {
         "net.minecraft.world.waypoints.TrackedWaypoint$Vec3iWaypoint",
@@ -21,6 +22,17 @@ import org.spongepowered.asm.mixin.injection.At;
 abstract class LocatorWaypointImageMixin {
     @ModifyReturnValue(method = "position", at = @At("RETURN"))
     private Vec3 ringworld$nearestImage(Vec3 position) {
+        return ringworld$nearestToCamera(position);
+    }
+
+    /** {@code distanceSquared} picks the dot size and reads the stored coordinates, not {@code position}. */
+    @ModifyArg(method = "distanceSquared", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/entity/Entity;distanceToSqr(Lnet/minecraft/world/phys/Vec3;)D"))
+    private Vec3 ringworld$nearestImageForDotSize(Vec3 position) {
+        return ringworld$nearestToCamera(position);
+    }
+
+    private static Vec3 ringworld$nearestToCamera(Vec3 position) {
         RingGeometry geometry = ClientRingState.geometry();
         if (geometry == null || position == null) return position;
         Minecraft client = Minecraft.getInstance();
