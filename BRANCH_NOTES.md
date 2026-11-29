@@ -5,7 +5,7 @@ part of one, or nothing. None of it has been through RingWorld's own
 qualification process, so treat every change as a candidate that needs your
 normal review and test runs. The `Docs:` commits (this file, and the README
 banner with screenshots under `docs/contrib-26.3/`) are not meant to be merged.
-The Distant Horizons fix `6b3ad89` and the later fixes `2663219` and `ea0b9b5`
+The Distant Horizons fix `6b3ad89` and the later fixes `2663219`, `ea0b9b5` and `b21374c`
 were added after them; they are listed with the other fixes below. Planned work
 is in `docs/contrib-26.3/WORK_PLAN.md`.
 
@@ -45,6 +45,7 @@ tests only.
 | `6b3ad89` | **Distant Horizons on a multiplayer server**: with DH installed, the far ring showed the placeholder until DH had surface data for every canonical chunk, ignoring the server Atlas. Client-only DH on a remote server only caches chunks the player has loaded, so the placeholder stayed up indefinitely. `DhTerrainSource.select` now prefers a complete server Atlas over the placeholder until the DH surface is ready, and follows server Atlas republishes. Shared client code (all versions), sits at the branch tip. | none | verified in game on a dedicated server (DH 3.3.4, client-only) |
 | `2663219` | **Fix for `ea4e39b`**: a second player joining kicked both players. `ea4e39b` put a helper class in the mixin package, which Mixin refuses to load; it failed on the first waypoint connection between two players. The helper is now a private static method in each locator mixin. Take it with `ea4e39b`. | `ea4e39b` | build only; needs a two-player test |
 | `ea0b9b5` | **Atlas cache on a busy server**: the client cache was used only at the server's exact revision, which surface edits keep bumping, so every join started with an empty far ring and re-streamed every tile (about ten minutes on a server behind on ticks). The client now shows its stale cache at once; the full stream still overwrites it. Stopgap for work plan item 1b. | none | build only |
+| `b21374c` | **Locator bar across the seam, remaining cases** (follows `ea4e39b`). The direction math was right; four spots still measured flat X: the dot size (a neighbour across the seam got the smallest dot), the azimuth connection's upgrade test (two players closing in stayed direction-only until the chunk was in view), the first angle sent on connect (wrong for one tick), and the transmit/receive range test (only matters with a lowered range). Shared rules are in `dev.ringworld.server.RingLocatorBar`, outside the mixin package. | `ea4e39b`, `2663219` | build only; needs a two-player test at the seam |
 
 ### 2. World generation
 
