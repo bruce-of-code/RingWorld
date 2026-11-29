@@ -12,7 +12,7 @@ import net.minecraft.resources.Identifier;
 public record RingSkyProfilePayload(int backdrop, int lightSource, int dayCycle, int formatVersion)
         implements CustomPacketPayload {
     public static final Type<RingSkyProfilePayload> ID = new Type<>(
-            Identifier.fromNamespaceAndPath(RingWorldMod.MOD_ID, "sky_profile_v1"));
+            Identifier.fromNamespaceAndPath(RingWorldMod.MOD_ID, "sky_profile_v2"));
     public static final StreamCodec<RegistryFriendlyByteBuf, RingSkyProfilePayload> CODEC =
             StreamCodec.composite(
                     ByteBufCodecs.VAR_INT, RingSkyProfilePayload::backdrop,

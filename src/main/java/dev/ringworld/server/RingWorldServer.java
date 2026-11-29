@@ -78,7 +78,10 @@ public final class RingWorldServer {
     /** Clears loader-neutral state after a platform level-unload callback. */
     public static void onLevelUnloaded(ServerLevel world) {
         WORLD_GEOMETRY.remove(world);
-        if (isOverworld(world)) RingNoiseCoordinates.clearCache();
+        if (isOverworld(world)) {
+            RingNoiseCoordinates.clearCache();
+            dev.ringworld.world.RingRiverCourse.clearCache();
+        }
     }
 
     /** Loader-owned join callbacks call this after their own admission policy. */

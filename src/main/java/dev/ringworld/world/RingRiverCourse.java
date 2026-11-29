@@ -88,6 +88,16 @@ public final class RingRiverCourse {
         this.diagnostics = diagnostics;
     }
 
+    /**
+     * Forgets every built course. The key is (geometry, seed, settings), but a course also
+     * depends on the terrain it was sampled from (world preset, datapack noise, wall style);
+     * without this a second world with the same key in one game session reused the first
+     * world's river.
+     */
+    public static void clearCache() {
+        COURSES.clear();
+    }
+
     public static boolean building() {
         return BUILDING.get();
     }

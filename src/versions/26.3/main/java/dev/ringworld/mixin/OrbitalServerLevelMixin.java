@@ -30,6 +30,12 @@ abstract class OrbitalServerLevelMixin {
         if (level.dimension() == net.minecraft.world.level.Level.OVERWORLD) RingServerOrbital.refresh(level);
     }
 
+    /** Drops the static reference to this level, so a closed world is not kept alive. */
+    @org.spongepowered.asm.mixin.injection.Inject(method = "close", at = @At("HEAD"), require = 0)
+    private void ringworld$forgetOrbital(org.spongepowered.asm.mixin.injection.callback.CallbackInfo ci) {
+        RingServerOrbital.forget((ServerLevel)(Object)this);
+    }
+
     /** Daylight queries made while an entity ticks use that entity's longitude. */
     @WrapMethod(method = "tickNonPassenger")
     private void ringworld$entityContext(Entity entity, Operation<Void> original) {

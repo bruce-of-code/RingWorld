@@ -691,6 +691,7 @@ public final class RingSurfaceTextureRenderer {
     }
 
     public static void clear() {
+        RingCloudRing.release();
         DhAtlasSupport.clear();
         teleportCoverage.clear();
         textureBuildGeneration++;

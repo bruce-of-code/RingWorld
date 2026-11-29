@@ -65,7 +65,10 @@ public final class RingCloudRing {
             .withFragmentShader(Identifier.fromNamespaceAndPath("ringworld", "core/ring_clouds"))
             .withShaderDefine("RINGWORLD_REVERSED_DEPTH")
             .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT)).withCull(false)
-            .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, true))
+            // Depth test only. The sheet draws in the sky pass, before the chunks; writing
+            // depth let an opaque cloud texel hide real terrain behind it when the cloud
+            // distance was set below about 1.2x the render distance.
+            .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
             .withVertexBinding(0, DefaultVertexFormat.POSITION_TEX_COLOR)
             .withPrimitiveTopology(PrimitiveTopology.TRIANGLES).build();
     /** Vanilla CloudRenderer constants (26.3). */

@@ -160,6 +160,14 @@ public final class RingServerOrbital {
         return true;
     }
 
+    /** True if at least one (non-spectator) player is in local daylight. */
+    public static boolean brightForAnyPlayer(ServerLevel level) {
+        for (ServerPlayer player : level.players()) {
+            if (!player.isSpectator() && brightAt(level, player.getX())) return true;
+        }
+        return false;
+    }
+
     /** Players who count for sleep: asleep already, or in local night where they stand. */
     public static List<ServerPlayer> sleepCandidates(ServerLevel level, List<ServerPlayer> players) {
         if (!activeFor(level)) return players;
